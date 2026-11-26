@@ -23,15 +23,22 @@ if not ("h" in vr("opts")["o"] or "help" in vr("opts")["o"]):
         if not vr("i2c").try_lock():
             raise RuntimeError("I2C bus in use")
         vr("i2c").unlock()
-        be.based.run("mknod gtouch")
-        vr("node", be.api.getvar("return"))
+        be.api.setvar("argj", "mknod gtouch")
+        be.api.subscript("/bin/mknod.py")
+        vr("node", be.api.getvar("out"))
+        be.api.setvar("out", None)
         be.api.subscript("/bin/stringproccessing/devid.py")
         try:
             from gt911 import GT911
+
             try:
-                be.devices["gtouch"][vr("dev_id")] = GT911(vr("i2c"), i2c_address=93, int_pin=vr("intr"))
+                be.devices["gtouch"][vr("dev_id")] = GT911(
+                    vr("i2c"), i2c_address=93, int_pin=vr("intr")
+                )
             except:
-                be.devices["gtouch"][vr("dev_id")] = GT911(vr("i2c"), i2c_address=20, int_pin=vr("intr"))
+                be.devices["gtouch"][vr("dev_id")] = GT911(
+                    vr("i2c"), i2c_address=20, int_pin=vr("intr")
+                )
             del GT911
             be.api.setvar("return", "0")
             dmtex("gtouch device registered at /dev/gtouch" + str(vr("dev_id")))
